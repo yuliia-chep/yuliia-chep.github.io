@@ -317,6 +317,7 @@ p + p { margin-top: var(--s2); }
 .contact p { font-size: 20px; color: var(--muted); max-width: 30em; margin: var(--s3) auto var(--s4); }
 .contact .row { display: flex; gap: var(--s2); justify-content: center; flex-wrap: wrap; }
 .foot { text-align: center; padding: var(--s4) 0 var(--s12); font-size: 22px; }
+.foot-note { display: block; margin-top: var(--s1); font-family: var(--f-body); font-size: 13px; font-weight: 400; line-height: 1.4; color: var(--muted); }
 .next-wrap { padding: var(--s8) 0 0; }
 .next-wrap h2 { font-size: 22px; margin-bottom: var(--s3); }
 .next-wrap .tape { max-width: 520px; }

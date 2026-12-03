@@ -16,6 +16,17 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ---------- аналітика GA4 ---------- */
+  const track = (name, params) => { try { if (typeof window.gtag === "function") window.gtag("event", name, params); } catch (e) {} };
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a"); if (!a) return;
+    if (a.classList.contains("cv")) { track("cv_download"); return; }
+    if (!a.closest(".contact")) return;
+    const href = a.getAttribute("href") || "", k = S.contacts;
+    const channel = href.startsWith("mailto:") ? "email" : href === k.telegram ? "telegram" : href === k.linkedin ? "linkedin" : null;
+    if (channel) track("contact_click", { channel });
+  });
+
   /* ---------- іконки ---------- */
   const arrow = `<svg viewBox="0 0 72 26" aria-hidden="true"><path d="M4 15 C 22 5, 44 5, 62 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M54 5 L63 12 L54 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   /* плавна стрілка від нотатки до імені */
@@ -275,7 +286,7 @@
     return `<section class="contact" id="contact"><div class="wrap"><h2>${esc(c.title)}</h2><p>${esc(c.text)}</p>
       <div class="row"><a class="btn" href="${k.telegram}" target="_blank" rel="noopener">${esc(c.telegram)} ${esc(k.telegramLabel)}</a>
       <a class="btn ghost" href="mailto:${k.email}">${esc(c.email)}</a><a class="btn ghost" href="${k.linkedin}" target="_blank" rel="noopener">${esc(c.linkedin)}</a></div>
-    </div></section><footer class="foot hand">${esc(c.footer)}</footer>`;
+    </div></section><footer class="foot hand">${esc(c.footer)}${c.analytics ? `<small class="foot-note">${esc(c.analytics)}</small>` : ""}</footer>`;
   }
 
   /* ---------- кейси ---------- */
@@ -622,7 +633,9 @@
     const id = location.hash.slice(1), view = CASES.includes(id) ? id : "home";
     if (view === "home" && lastView === "home") { const el = id && document.getElementById(id); if (el) el.scrollIntoView(); return; }
     lastView = view; render();
+    if (view !== "home") track("case_open", { case_name: view });
   });
   lastView = CASES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
   render();
+  if (lastView !== "home") track("case_open", { case_name: lastView });
 })();
